@@ -2,6 +2,25 @@
 
 A colourful gift-planning app for thoughtful moments. It includes an Android app project and a responsive web interface. The standard experience has **five screens**: Login / registration, Dashboard, Gift Ideas, Occasions and Profile. The admin account has an additional, protected Admin page as requested.
 
+## Use it on your phone without an APK
+
+GIFTORA can be deployed as an **installable web app (PWA)**. Share the HTTPS link on WhatsApp. On an Android phone, open the link in **Chrome**, tap **⋮ → Install app** (or **Add to Home screen**) and confirm. On iPhone, open the link in **Safari**, tap **Share → Add to Home Screen**. The app icon opens GIFTORA in its own window. The ZIP is source code, not an Android installer. Sending an installable Android file through WhatsApp would require building and sending an APK; a link is easier for this version.
+
+The app and its shared database must be online. An installed PWA is not a fully native or offline app. Reminders appear while the app is open; background reminders are not implemented.
+
+## Vercel deployment and shared database
+
+The cloud version uses Vercel Functions and **PostgreSQL**, not the local SQLite file. A PostgreSQL service (for example Neon via the Vercel Marketplace) must be provisioned separately. The database may have its own limits or charges; review the provider's terms. Data is shared between devices connecting to the same database.
+
+1. In Vercel, open the **giftora** project and its Storage/Marketplace section. Create or connect a PostgreSQL database (such as Neon), and connect it to the project. Follow the provider's prompts. Ensure it adds `DATABASE_URL` or `POSTGRES_URL` to the project environment; use the provider's TLS-enabled connection string. Never commit the connection string to Git or send it in chat.
+2. Under the project's **Settings → Environment Variables**, add `ADMIN_PASSWORD` for the appropriate deployment environments (Production, Preview, Development). Choose a strong secret, stored as sensitive/encrypted. The admin email is `admin@gmail.com`. Your previously requested password `admin1` is publicly known and **unsafe for an internet-accessible admin account**; choose a stronger one. The initial admin is created when the database is first initialized. Changing this variable later will not change an existing admin's password.
+3. Deploy the project from the project branch and verify that registration, login and gift saving work. Environment changes require a new deployment. If Vercel Deployment Protection requires a Vercel login, adjust the project's protection settings before sharing the link. Ensure that your hosting plan allows public access.
+4. Send the resulting **HTTPS Vercel link** on WhatsApp. Anyone opening it on a supported phone can install it as above.
+
+The cloud tables, fictional products and demo sales initialize on the first API request. Local data in `data/giftora.sqlite` is **not automatically migrated** to PostgreSQL. A database that has been connected but not initialized can take a few seconds on its first request.
+
+**Security:** This is a project/demo, not a production-ready service. Authentication lacks rate limiting, email verification and password reset. Admin can see account emails. Never use the published demo password online or store sensitive data in this app until it is properly secured.
+
 ## Run in VS Code
 
 1. Install **Node.js 22.13 or newer** from https://nodejs.org/ (Node 22 LTS or newer). Check the version with `node --version`.
@@ -26,7 +45,7 @@ The server automatically creates `data/giftora.sqlite` the first time it runs. A
 - **Inspiration:** fictional products with their fictional owners and companies, mixed positive and negative sample reviews, plus the ability to write a review. There is no checkout, payment or real marketplace.
 - **Admin:** admin-only view of registered accounts and **fictional** sellers, buyers, sales, revenue and profits. Profit is sample revenue minus sample cost; it is not real financial data.
 
-## Build and install the Android APK
+## Optional: build the older Android wrapper APK
 
 The Android project uses **Capacitor** to open the GIFTORA web interface inside an Android app. It is an installable APK, but it is **not a fully offline or independently native app**: login, data and the interface come from the GIFTORA server. For the simplest classroom demo, keep the server running on your computer and connect the phone to the same Wi-Fi. All phones connected to that server share its account database.
 
@@ -84,6 +103,7 @@ This is a local project/demo, not a production-ready online marketplace. The req
 ## Project structure
 
 - `src/` — React interface and styling
+- `api/` and `server/cloud.js` — Vercel API and PostgreSQL storage
 - `server/index.js` — Express API and SQLite storage
 - `public/` — illustration, logo and installable web app assets
 - `android/` — Android Studio project and Gradle wrapper
