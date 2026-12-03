@@ -30,7 +30,7 @@ test('Vercel catch-all routes login and health through the bridge', async () => 
   try {
     const url = `http://127.0.0.1:${server.address().port}`;
     const status = await fetch(`${url}/api/status`);
-    assert.deepEqual(await status.json(), { ready: true });
+    assert.match(await status.text(), /Database connected/);
     const login = await fetch(`${url}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({email:'admin@gmail.com',password:'admin1'}) });
     assert.equal(login.status, 200);
     assert.equal((await login.json()).user.role, 'admin');

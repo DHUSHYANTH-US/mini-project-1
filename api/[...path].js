@@ -27,8 +27,7 @@ export default async function handler(req,res) {
     })().catch(e=>{appPromise=null;throw e});
   }
   const sendStatus = data => {
-    if (req.headers.accept?.includes('text/html')) return res.status(200).send(`<!doctype html><html><head><title>GIFTORA status</title></head><body><h1>GIFTORA status</h1><p>${data.ready ? 'Database connected' : 'Database connection unavailable'}</p></body></html>`);
-    return res.status(200).json(data);
+    return res.status(200).send(`<!doctype html><html><head><title>GIFTORA status</title></head><body><h1>GIFTORA status</h1><p>${data.ready ? 'Database connected' : 'Database connection unavailable'}</p></body></html>`);
   };
   try { const app=await appPromise; if (apiPath === 'status') return sendStatus({ready:true}); return app(req,res); }
   catch(e) { console.error('GIFTORA initialization failed:',e.message); if (apiPath === 'status') return sendStatus({ready:false,reason: ['ENETUNREACH','ETIMEDOUT','ECONNREFUSED','ENOTFOUND','EHOSTUNREACH'].includes(e.code) ? e.code : 'configuration_or_database_error'}); return res.status(503).json({error:'GIFTORA is not configured yet. The owner must connect the cloud database and set the admin password.'}); }
