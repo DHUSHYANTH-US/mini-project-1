@@ -14,7 +14,15 @@ export default async function handler(req,res) {
       const connectionString=process.env.DATABASE_URL || process.env.POSTGRES_URL;
       if (!process.env.ADMIN_PASSWORD || (!connectionString && !process.env.GIFTORA_BRIDGE_URL)) throw new Error('Database or admin configuration is missing.');
       const pool = process.env.GIFTORA_BRIDGE_URL ? createBridgePool(process.env.GIFTORA_BRIDGE_URL,process.env.GIFTORA_BRIDGE_KEY) : new pg.Pool({connectionString,max:3,connectionTimeoutMillis:10000,idleTimeoutMillis:10000});
-      try { await initializeCloud(pool,process.env.ADMIN_PASSWORD); return createCloudApp(pool); }
+      try {
+        // Demo sales are inserted last during initialization; five existing rows
+        // indicate a completed seed. Avoid dozens of network round trips on each
+        // serverless cold start, while still initializing a new database.
+        let seeded = false;
+        try { const result = await pool.query('SELECT id,seller,buyer,product,revenue,cost,revenue-cost AS profit FROM demo_sales ORDER BY id DESC'); seeded = result.rows.length >= 5; } catch { /* a new database has no table yet */ }
+        if (!seeded) await initializeCloud(pool,process.env.ADMIN_PASSWORD);
+        return createCloudApp(pool);
+      }
       catch(e) { await pool.end(); throw e; }
     })().catch(e=>{appPromise=null;throw e});
   }
