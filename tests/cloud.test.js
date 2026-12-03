@@ -5,8 +5,8 @@ import { initializeCloud, createCloudApp } from '../server/cloud.js';
 
 test('cloud API keeps data shared across app instances and isolates accounts', async()=>{
   const db=newDb({noAstCoverageCheck:true});const {Pool}=db.adapters.createPg();const pool=new Pool();
-  await initializeCloud(pool,'different-admin-password');
-  await initializeCloud(pool,'ignored-after-first-creation');
+  await initializeCloud(pool,'different-admin-password',{enableRLS:false});
+  await initializeCloud(pool,'ignored-after-first-creation',{enableRLS:false});
   const app=createCloudApp(pool,{secureCookies:false});const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));const port=server.address().port;
   async function request(path,{method='GET',body,cookie}={}){const r=await fetch(`http://127.0.0.1:${port}/api${path}`,{method,headers:{'content-type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};}
   try {

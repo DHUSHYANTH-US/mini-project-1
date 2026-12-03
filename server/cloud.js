@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { randomBytes, createHash } from 'node:crypto';
 
 // PostgreSQL persists independently of Vercel's short-lived function instances.
-export async function initializeCloud(pool, adminPassword) {
+export async function initializeCloud(pool, adminPassword, { enableRLS = true } = {}) {
   if (!adminPassword || adminPassword.length < 6) throw new Error('ADMIN_PASSWORD must be configured (minimum 6 characters).');
   const statements = [
     `CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', budget DOUBLE PRECISION NOT NULL DEFAULT 5000)`,
@@ -15,6 +15,9 @@ export async function initializeCloud(pool, adminPassword) {
     `CREATE TABLE IF NOT EXISTS demo_sales (id SERIAL PRIMARY KEY, seller TEXT NOT NULL, buyer TEXT NOT NULL, product TEXT NOT NULL, revenue DOUBLE PRECISION NOT NULL, cost DOUBLE PRECISION NOT NULL, seed_key TEXT UNIQUE)`
   ];
   for (const sql of statements) await pool.query(sql);
+  // Supabase exposes the public schema through its API. Block direct access;
+  // the trusted server connects as postgres, which bypasses row-level security.
+  if (enableRLS) for (const table of ['users','sessions','gifts','occasions','products','reviews','demo_sales']) await pool.query(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`);
   await pool.query(`INSERT INTO users (name,email,password,role) VALUES ($1,$2,$3,'admin') ON CONFLICT (email) DO NOTHING`, ['Giftora Admin','admin@gmail.com',await bcrypt.hash(adminPassword,10)]);
   const products = [
     ['Forever Rose Box','Romantic',1299,'Ananya Rao','Petal & Co.','🌹','rose'],
