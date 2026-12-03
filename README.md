@@ -1,6 +1,6 @@
 # GIFTORA 💝
 
-A colourful, responsive gift-planning website for thoughtful moments. The standard experience has **five screens**: Login / registration, Dashboard, Gift Ideas, Occasions and Profile. The admin account has an additional, protected Admin page as requested.
+A colourful gift-planning app for thoughtful moments. It includes an Android app project and a responsive web interface. The standard experience has **five screens**: Login / registration, Dashboard, Gift Ideas, Occasions and Profile. The admin account has an additional, protected Admin page as requested.
 
 ## Run in VS Code
 
@@ -26,11 +26,46 @@ The server automatically creates `data/giftora.sqlite` the first time it runs. A
 - **Inspiration:** fictional products with their fictional owners and companies, mixed positive and negative sample reviews, plus the ability to write a review. There is no checkout, payment or real marketplace.
 - **Admin:** admin-only view of registered accounts and **fictional** sellers, buyers, sales, revenue and profits. Profit is sample revenue minus sample cost; it is not real financial data.
 
-### Reminders and Android installation
+## Build and install the Android APK
 
-Reminders appear in the app when an occasion is within its reminder window. You can also select **Enable notifications** on the Occasions page and grant browser permission. Browser notifications are checked while Giftora is open; this app does **not** send background push notifications when the app/browser is closed. Occasion dates are one-time dates, not automatically recurring birthdays.
+The Android project uses **Capacitor** to open the GIFTORA web interface inside an Android app. It is an installable APK, but it is **not a fully offline or independently native app**: login, data and the interface come from the GIFTORA server. For the simplest classroom demo, keep the server running on your computer and connect the phone to the same Wi-Fi. All phones connected to that server share its account database.
 
-This project is a web app, **not a native Android APK**. It includes a web app manifest so it can be installed to an Android home screen from Chrome when hosted over **HTTPS** (open the site, then use Chrome's **Install app** or **Add to Home screen**). The server must remain accessible to the phone; installation does not make the app offline. Android native packaging and background push notifications would require additional Android/backend work.
+### What to install
+
+- Node.js **22.13 or newer**, VS Code, and **Android Studio** (including the Android SDK). Android Studio must be able to download Gradle and the Android dependencies on its first build.
+- Android SDK platform **35** and a **JDK 21** (Android Studio's bundled JDK is normally suitable). Set Gradle JDK in Android Studio under Settings → Build, Execution, Deployment → Build Tools → Gradle if prompted.
+- Android phone running Android 6.0 or newer, or an Android Studio emulator.
+
+### One-time setup and server address
+
+1. Download and extract the project ZIP. Open the extracted folder in VS Code and run `npm install` in its terminal.
+2. Connect the computer and phone to the **same private Wi-Fi**. Find the computer's local **IPv4** address: on Windows run `ipconfig` and look for IPv4 Address under the Wi-Fi adapter. On macOS/Linux use `ifconfig` or `ip addr`. It usually looks like `192.168.1.10` (your address will be different).
+3. Set that address in the app, replacing the example below with **your own computer's IP**:
+   ```bash
+   npm run android:config -- http://192.168.1.10:3001
+   npm run android:sync
+   ```
+   `android:sync` builds the interface and copies the Android configuration. If the IP changes, repeat both commands and build/install the APK again. Do not use `localhost` or `127.0.0.1` for a physical phone: that means the phone itself. For the Android emulator on the same computer, use `http://10.0.2.2:3001` instead.
+4. In a VS Code terminal start the server and leave it running:
+   ```bash
+   npm start
+   ```
+   The server listens on port 3001. On the phone, first open `http://YOUR_COMPUTER_IP:3001` in Chrome to check the connection. If it cannot connect, allow Node.js/port 3001 through the computer firewall on private networks, check the IP and Wi-Fi, and disable any Wi-Fi client isolation. Never expose the demo server to public networks.
+
+### Create and install the APK
+
+1. Open Android Studio. Choose **Open** and select the project's **`android` folder**, not the project root. Let Gradle sync finish; install any requested SDK components.
+2. Select the **debug** build variant. In the Build menu choose **Build APK(s)** (in some Android Studio versions: **Generate APK(s)** under Build → Generate Bundle(s) / APK(s)). Wait for the build to complete.
+3. Find the file at `android/app/build/outputs/apk/debug/app-debug.apk`. Copy it to your phone using USB, Drive, or another transfer method. Open the APK on your phone and, if Android asks, allow the file manager to install apps from that source. Install and open **GIFTORA**.
+4. Keep the computer server running. Log in with **admin@gmail.com** / **admin1**, or create a user account. The Admin page appears only for the admin.
+
+Alternatively, connect a phone with USB debugging enabled (or start an emulator), select it in Android Studio, and press **Run** to install the debug app. A debug APK is intended for testing; a public release needs a signed release build and a secure hosted backend.
+
+**Important:** The LAN HTTP example is for a trusted private demo only: HTTP does not encrypt passwords or other traffic. The Android shell permits cleartext traffic for this demo. For any real deployment, host the server behind HTTPS, configure the app with the HTTPS origin, remove cleartext support and change the default admin credential. This code is not production-hardened. The app cannot connect when the server is stopped or the network/address changes. The mobile APK and native Android build were not compiled in the original sandbox; build and test them with Android Studio on your computer.
+
+### Reminders
+
+Reminder cards appear when the app is open and an occasion is within its reminder window. The optional browser notification button depends on WebView/browser support and permission; notifications are **not** scheduled in the background when the app is closed. Occasion dates are one-time dates, not automatically recurring birthdays.
 
 ## Production-style local run
 
@@ -51,5 +86,7 @@ This is a local project/demo, not a production-ready online marketplace. The req
 - `src/` — React interface and styling
 - `server/index.js` — Express API and SQLite storage
 - `public/` — illustration, logo and installable web app assets
+- `android/` — Android Studio project and Gradle wrapper
+- `capacitor.config.json` and `scripts/` — Android app/server configuration
 - `tests/` — API integration tests
 - `data/` — generated database (created on first run)
