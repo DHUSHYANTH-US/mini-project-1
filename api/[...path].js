@@ -1,13 +1,14 @@
 import pg from 'pg';
 import { createCloudApp, initializeCloud } from '../server/cloud.js';
+import { createBridgePool } from '../server/bridge.js';
 
 let appPromise;
 export default async function handler(req,res) {
   if (!appPromise) {
     appPromise = (async()=>{
       const connectionString=process.env.DATABASE_URL || process.env.POSTGRES_URL;
-      if (!connectionString || !process.env.ADMIN_PASSWORD) throw new Error('Database or admin configuration is missing.');
-      const pool=new pg.Pool({connectionString,max:3,connectionTimeoutMillis:10000,idleTimeoutMillis:10000});
+      if (!process.env.ADMIN_PASSWORD || (!connectionString && !process.env.GIFTORA_BRIDGE_URL)) throw new Error('Database or admin configuration is missing.');
+      const pool = process.env.GIFTORA_BRIDGE_URL ? createBridgePool(process.env.GIFTORA_BRIDGE_URL,process.env.GIFTORA_BRIDGE_KEY) : new pg.Pool({connectionString,max:3,connectionTimeoutMillis:10000,idleTimeoutMillis:10000});
       try { await initializeCloud(pool,process.env.ADMIN_PASSWORD); return createCloudApp(pool); }
       catch(e) { await pool.end(); throw e; }
     })().catch(e=>{appPromise=null;throw e});
