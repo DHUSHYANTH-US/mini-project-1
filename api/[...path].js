@@ -12,6 +12,6 @@ export default async function handler(req,res) {
       catch(e) { await pool.end(); throw e; }
     })().catch(e=>{appPromise=null;throw e});
   }
-  try { const app=await appPromise; return app(req,res); }
-  catch(e) { console.error('GIFTORA initialization failed:',e.message);return res.status(503).json({error:'GIFTORA is not configured yet. The owner must connect the cloud database and set the admin password.'}); }
+  try { const app=await appPromise; if (req.url?.split('?')[0] === '/api/status') return res.status(200).json({ready:true}); return app(req,res); }
+  catch(e) { console.error('GIFTORA initialization failed:',e.message); if (req.url?.split('?')[0] === '/api/status') return res.status(200).json({ready:false,reason: ['ENETUNREACH','ETIMEDOUT','ECONNREFUSED','ENOTFOUND','EHOSTUNREACH'].includes(e.code) ? e.code : 'configuration_or_database_error'}); return res.status(503).json({error:'GIFTORA is not configured yet. The owner must connect the cloud database and set the admin password.'}); }
 }
