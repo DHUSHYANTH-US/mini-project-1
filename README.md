@@ -17,7 +17,7 @@ The cloud version uses Vercel Functions and **PostgreSQL**, not the local SQLite
 3. Deploy the project from the project branch and verify that registration, login and gift saving work. Environment changes require a new deployment. If Vercel Deployment Protection requires a Vercel login, adjust the project's protection settings before sharing the link. Ensure that your hosting plan allows public access.
 4. Send the resulting **HTTPS Vercel link** on WhatsApp. Anyone opening it on a supported phone can install it as above.
 
-The cloud tables, fictional products and demo sales initialize on the first API request. Local data in `data/giftora.sqlite` is **not automatically migrated** to PostgreSQL. A database that has been connected but not initialized can take a few seconds on its first request.
+The cloud tables and initial admin account initialize on the first API request. The curated retailer links live in `src/catalog.js`. Local data in `data/giftora.sqlite` is **not automatically migrated** to PostgreSQL. A database that has been connected but not initialized can take a few seconds on its first request.
 
 **Security:** This is a project/demo, not a production-ready service. Authentication lacks rate limiting, email verification and password reset. Admin can see account emails. Never use the published demo password online or store sensitive data in this app until it is properly secured.
 
@@ -33,7 +33,7 @@ The cloud tables, fictional products and demo sales initialize on the first API 
 4. Open **http://localhost:5173** in your browser. Keep the terminal running. To stop the app, press `Ctrl + C`.
 5. Log in as admin with **admin@gmail.com** / **admin1**, or select **Create an account** to register a normal user. Passwords must have at least 6 characters.
 
-The server automatically creates `data/giftora.sqlite` the first time it runs. Accounts, gifts, occasions, reviews and budgets persist in that file. Each user sees only their own gifts and occasions. The `data` folder is intentionally not included in the source ZIP; back it up if you want to preserve your data. Deleting it resets the app, including the admin account and example marketplace data.
+The server automatically creates `data/giftora.sqlite` the first time it runs. Accounts, saved gifts, occasions and budgets persist in that file. Each user sees only their own gifts and occasions. The `data` folder is intentionally not included in the source ZIP; back it up if you want to preserve your data. Deleting it resets the app, including the admin account and example marketplace data.
 
 ## Features
 
@@ -42,12 +42,12 @@ The server automatically creates `data/giftora.sqlite` the first time it runs. A
 - **Gift Ideas:** add, edit, delete, search and filter by category or purchase status. Record recipient, occasion, price and notes; mark gifts purchased. Save inspiration products to your list.
 - **Occasions:** add, edit and delete birthdays and other occasions; set dates and reminder windows; see upcoming and past occasions.
 - **Profile:** edit your name and overall gift budget; see planning and purchase totals on the dashboard.
-- **Inspiration:** fictional products with their fictional owners and companies, mixed positive and negative sample reviews, plus the ability to write a review. There is no checkout, payment or real marketplace.
-- **Admin:** admin-only view of registered accounts and **fictional** sellers, buyers, sales, revenue and profits. Profit is sample revenue minus sample cost; it is not real financial data.
+- **Shopping:** 40 curated product links to Amazon, Flipkart, Meesho and Myntra. Each gift opens its individual retailer listing. You can save a listing to your gift list and enter your own estimated price. Product images are shown where available; other cards use labelled illustrations. The catalogue is manually curated, not a live product feed: prices, stock, delivery, seller information and reviews must be checked on the retailer site. Purchases and payments happen there, not on Giftora.
+- **Admin:** admin-only view of registered accounts and catalogue counts. External retailers do not share buyers, orders, revenue or profit with Giftora, so these are not shown.
 
 ## Optional: build the older Android wrapper APK
 
-The Android project uses **Capacitor** to open the GIFTORA web interface inside an Android app. It is an installable APK, but it is **not a fully offline or independently native app**: login, data and the interface come from the GIFTORA server. For the simplest classroom demo, keep the server running on your computer and connect the phone to the same Wi-Fi. All phones connected to that server share its account database.
+The Android project uses **Capacitor** to open the GIFTORA web interface inside an Android app. It is an installable APK after building, but it is **not a fully offline or independently native app**: login, data and the interface come from the GIFTORA server. For the simplest classroom demo, keep the server running on your computer and connect the phone to the same Wi-Fi. All phones connected to that server share its account database.
 
 ### What to install
 
@@ -102,7 +102,7 @@ This is a local project/demo, not a production-ready online marketplace. The req
 
 ## Project structure
 
-- `src/` — React interface and styling
+- `src/` — React interface, styling, curated retailer catalogue and saved listing references
 - `api/` and `server/cloud.js` — Vercel API and PostgreSQL storage
 - `server/index.js` — Express API and SQLite storage
 - `public/` — illustration, logo and installable web app assets
